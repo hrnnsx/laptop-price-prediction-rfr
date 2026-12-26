@@ -1,0 +1,28 @@
+{
+    "model": "RandomForestRegressor",
+    "features": [
+        "brand",
+        "cpu_tier",
+        "cpu_gen",
+        "ram_gb",
+        "storage_type",
+        "storage_gb",
+        "gpu_tier"
+    ],
+    "target": "price",
+    "random_state": 42,
+    "test_size": 0.2,
+    "cv_folds": 5,
+    "best_cv_mae": 1453825.4216727938,
+    "best_parameters": {
+        "model__n_estimators": 300,
+        "model__min_samples_split": 2,
+        "model__min_samples_leaf": 1,
+        "model__max_features": "sqrt",
+        "model__max_depth": 40,
+        "model__bootstrap": true
+    },
+    "training_observations": 1640,
+    "testing_observations": 426,
+    "test_target_mean": 8675563.45774648
+}

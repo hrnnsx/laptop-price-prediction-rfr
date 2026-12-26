@@ -1,0 +1,48 @@
+{
+    "model": "RandomForestRegressor",
+    "dataset": "dataset_clean.csv",
+    "total_samples": 2778,
+    "train_samples": 2222,
+    "test_samples": 556,
+    "train_percentage": 79.98560115190784,
+    "test_percentage": 20.014398848092153,
+    "features": [
+        "brand",
+        "cpu_tier",
+        "cpu_gen",
+        "ram_gb",
+        "storage_type",
+        "storage_gb",
+        "gpu_tier"
+    ],
+    "target": "price",
+    "group_column": "ad_id",
+    "random_state": 42,
+    "test_size": 0.2,
+    "cv_folds": 5,
+    "n_iter_search": 25,
+    "best_cv_mae": 1264387.8856294276,
+    "best_parameters": {
+        "model__n_estimators": 600,
+        "model__min_samples_split": 2,
+        "model__min_samples_leaf": 1,
+        "model__max_features": 0.5,
+        "model__max_depth": 20,
+        "model__bootstrap": true
+    },
+    "test_metrics": {
+        "mae": 1236719.5707837695,
+        "rmse": 2844710.133028215,
+        "r2": 0.8741943030559063
+    },
+    "missing_cpu_gen": 637,
+    "duplicate_rows": 0,
+    "duplicate_ad_id": 0,
+    "duplicate_description_check": "Not performed: extracted_all.csv unavailable.",
+    "parallel_processing": {
+        "randomized_search_n_jobs": -1,
+        "random_forest_n_jobs": 1
+    },
+    "feature_importance_method": "Permutation Importance",
+    "feature_importance_repeats": 10
+}

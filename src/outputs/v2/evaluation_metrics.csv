@@ -1,0 +1,2 @@
+model,dataset,test_samples,mae,rmse,r2
+RandomForestRegressor,dataset_clean.csv,556,1236719.5707837695,2844710.133028215,0.8741943030559063
