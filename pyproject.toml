@@ -11,6 +11,8 @@ dependencies = [
     "scikit-learn",
     "matplotlib",
     "joblib",
+    "google-genai>=3.12.0",
+    "pydantic>=2.14.4",
 ]
 
 [project.scripts]

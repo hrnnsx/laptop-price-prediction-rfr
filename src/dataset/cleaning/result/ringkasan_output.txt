@@ -1,0 +1,10 @@
+================ RINGKASAN OUTPUT ================
+Total baris CSV mentah : 4216
+Status ekstraksi       : {'extracted': 4216}
+Baris di dataset_clean : 2778
+  - cpu_gen null total di clean (termasuk Celeron/Pentium/dll): 637
+  - cpu_gen null khusus Core/Ryzen/Apple Silicon              : 340
+Alasan penolakan (top) : {'non_laptop_or_unclear': 328, 'wtb_buy_request': 219, 'multi_unit_listing': 177, 'service_or_accessory': 22, 'unsupported_storage': 15}
+Audit lengkap          : result\extracted_all.csv
+Dataset siap ML        : result\dataset_clean.csv
+==================================================
