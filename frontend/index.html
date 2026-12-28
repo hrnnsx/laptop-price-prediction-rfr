@@ -1,0 +1,810 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f5f2">
+    <meta name="description" content="Estimasi harga laptop bekas menggunakan Machine Learning Random Forest.">
+
+    <title>Laptop Price Prediction</title>
+
+    <style>
+        :root {
+            --background: #f5f5f2;
+            --surface: #ffffff;
+            --foreground: #20211f;
+            --muted: #777a72;
+            --border: #e7e8e2;
+            --accent: #315c48;
+            --accent-hover: #244a39;
+            --accent-soft: #eaf1ec;
+            --danger: #c44747;
+            --radius: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--background);
+            color: var(--foreground);
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            line-height: 1.5;
+        }
+
+        button, input {
+            font: inherit;
+        }
+
+        .container {
+            width: min(100% - 40px, 1080px);
+            margin: 0 auto;
+        }
+
+        header {
+            height: 76px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            display: grid;
+            place-items: center;
+            color: white;
+            background: var(--accent);
+            font-size: 18px;
+        }
+
+        .version {
+            color: var(--muted);
+            font-size: 12px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 5px 10px;
+            background: var(--surface);
+        }
+
+        main {
+            padding: 64px 0 80px;
+        }
+
+        .hero {
+            max-width: 650px;
+            margin-bottom: 38px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            color: var(--accent);
+            background: var(--accent-soft);
+            border-radius: 20px;
+            padding: 6px 11px;
+            font-size: 12px;
+            font-weight: 650;
+            margin-bottom: 17px;
+        }
+
+        .eyebrow-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #54876a;
+        }
+
+        h1 {
+            font-size: clamp(32px, 5vw, 48px);
+            line-height: 1.12;
+            letter-spacing: -2px;
+            margin-bottom: 15px;
+            font-weight: 750;
+        }
+
+        .hero p {
+            color: var(--muted);
+            font-size: 15px;
+            max-width: 550px;
+        }
+
+        .workspace {
+            display: grid;
+            grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.75fr);
+            gap: 22px;
+            align-items: start;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 26px;
+        }
+
+        .card-heading {
+            margin-bottom: 25px;
+        }
+
+        .card-heading h2 {
+            font-size: 18px;
+            letter-spacing: -0.4px;
+            margin-bottom: 5px;
+        }
+
+        .card-heading p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 19px 16px;
+        }
+
+        .field {
+            min-width: 0;
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 650;
+            margin-bottom: 8px;
+        }
+
+        .optional {
+            color: #999b94;
+            font-weight: 400;
+            font-size: 11px;
+            margin-left: 4px;
+        }
+
+        input {
+            width: 100%;
+            height: 46px;
+            padding: 0 13px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            outline: none;
+            background: #fff;
+            color: var(--foreground);
+            font-size: 14px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input::placeholder {
+            color: #b0b2ab;
+        }
+
+        input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(49, 92, 72, 0.09);
+        }
+
+        .field-hint {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 6px;
+        }
+
+        .submit-button {
+            width: 100%;
+            height: 49px;
+            border: none;
+            border-radius: 9px;
+            margin-top: 25px;
+            background: var(--accent);
+            color: white;
+            font-weight: 650;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 9px;
+            transition: background 0.2s, transform 0.2s;
+        }
+
+        .submit-button:hover {
+            background: var(--accent-hover);
+        }
+
+        .submit-button:active {
+            transform: scale(0.99);
+        }
+
+        .submit-button:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .result-card {
+            position: sticky;
+            top: 24px;
+            overflow: hidden;
+        }
+
+        .result-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .result-top h2 {
+            font-size: 16px;
+        }
+
+        .result-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            color: var(--muted);
+            background: #f4f5f1;
+            border-radius: 20px;
+            padding: 5px 9px;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            background: #999b94;
+            border-radius: 50%;
+        }
+
+        .result-label {
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .result-price {
+            font-size: clamp(27px, 3vw, 36px);
+            font-weight: 750;
+            letter-spacing: -1.5px;
+            line-height: 1.2;
+            overflow-wrap: anywhere;
+        }
+
+        .result-placeholder {
+            color: #a6a89f;
+        }
+
+        .result-description {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 10px;
+        }
+
+        .result-divider {
+            border: 0;
+            border-top: 1px solid var(--border);
+            margin: 26px 0;
+        }
+
+        .spec-list {
+            display: grid;
+            gap: 13px;
+        }
+
+        .spec-item {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            font-size: 12px;
+        }
+
+        .spec-item span:first-child {
+            color: var(--muted);
+        }
+
+        .spec-item span:last-child {
+            text-align: right;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .notice {
+            margin-top: 23px;
+            padding: 12px;
+            border-radius: 9px;
+            background: #f5f5f1;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .message {
+            display: none;
+            padding: 12px 13px;
+            border-radius: 9px;
+            margin-top: 15px;
+            font-size: 12px;
+        }
+
+        .message.error {
+            display: block;
+            color: var(--danger);
+            background: #fff0f0;
+            border: 1px solid #f4dada;
+        }
+
+        .message.success {
+            display: block;
+            color: var(--accent);
+            background: var(--accent-soft);
+            border: 1px solid #d7e5da;
+        }
+
+        .spinner {
+            width: 15px;
+            height: 15px;
+            border: 2px solid rgba(255,255,255,0.35);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 22px 0;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 760px) {
+            main {
+                padding-top: 42px;
+            }
+
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+
+            .result-card {
+                position: static;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                width: min(100% - 28px, 1080px);
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .field.full {
+                grid-column: auto;
+            }
+
+            h1 {
+                letter-spacing: -1.5px;
+            }
+
+            .version {
+                font-size: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="container header-content">
+            <div class="brand">
+                <div class="brand-icon">⌘</div>
+                <span>Laptop Predictor</span>
+            </div>
+            <span class="version">MODEL V2.0</span>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <div class="eyebrow">
+                <span class="eyebrow-dot"></span>
+                MACHINE LEARNING POWERED
+            </div>
+
+            <h1>Estimate your laptop's value.</h1>
+
+            <p>
+                Masukkan spesifikasi laptop untuk mendapatkan estimasi
+                harga laptop bekas menggunakan model Random Forest.
+            </p>
+        </section>
+
+        <section class="workspace">
+            <div class="card">
+                <div class="card-heading">
+                    <h2>Laptop specifications</h2>
+                    <p>Isi spesifikasi laptop yang ingin kamu estimasi.</p>
+                </div>
+
+                <form id="predictionForm">
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="brand">
+                                Brand <span class="optional">Opsional</span>
+                            </label>
+                            <input
+                                id="brand"
+                                name="brand"
+                                type="text"
+                                placeholder="Contoh: Lenovo"
+                            >
+                        </div>
+
+                        <div class="field">
+                            <label for="cpu_tier">
+                                Processor <span class="optional">Opsional</span>
+                            </label>
+                            <input
+                                id="cpu_tier"
+                                name="cpu_tier"
+                                type="text"
+                                placeholder="Contoh: Core i5"
+                            >
+                        </div>
+
+                        <div class="field">
+                            <label for="cpu_gen">
+                                CPU Generation <span class="optional">Opsional</span>
+                            </label>
+                            <input
+                                id="cpu_gen"
+                                name="cpu_gen"
+                                type="number"
+                                min="-1"
+                                step="any"
+                                placeholder="Contoh: 12"
+                            >
+                            <p class="field-hint">Kosongkan jika tidak diketahui.</p>
+                        </div>
+
+                        <div class="field">
+                            <label for="ram_gb">RAM (GB)</label>
+                            <input
+                                id="ram_gb"
+                                name="ram_gb"
+                                type="number"
+                                min="0.01"
+                                step="any"
+                                placeholder="Contoh: 16"
+                                required
+                            >
+                        </div>
+
+                        <div class="field">
+                            <label for="storage_type">
+                                Storage Type <span class="optional">Opsional</span>
+                            </label>
+                            <input
+                                id="storage_type"
+                                name="storage_type"
+                                type="text"
+                                placeholder="Contoh: SSD"
+                            >
+                        </div>
+
+                        <div class="field">
+                            <label for="storage_gb">Storage Capacity (GB)</label>
+                            <input
+                                id="storage_gb"
+                                name="storage_gb"
+                                type="number"
+                                min="0.01"
+                                step="any"
+                                placeholder="Contoh: 512"
+                                required
+                            >
+                        </div>
+
+                        <div class="field full">
+                            <label for="gpu_tier">
+                                Graphics Card <span class="optional">Opsional</span>
+                            </label>
+                            <input
+                                id="gpu_tier"
+                                name="gpu_tier"
+                                type="text"
+                                placeholder="Contoh: Integrated"
+                            >
+                        </div>
+                    </div>
+
+                    <button
+                        id="submitButton"
+                        class="submit-button"
+                        type="submit"
+                    >
+                        <span id="buttonText">Estimate laptop price</span>
+                        <span aria-hidden="true">→</span>
+                    </button>
+
+                    <div id="message" class="message" role="alert"></div>
+                </form>
+            </div>
+
+            <aside class="card result-card">
+                <div class="result-top">
+                    <h2>Prediction result</h2>
+                    <span class="result-status">
+                        <span class="status-dot"></span>
+                        <span id="statusText">Waiting</span>
+                    </span>
+                </div>
+
+                <div class="result-label">Estimated resale price</div>
+
+                <div
+                    id="resultPrice"
+                    class="result-price result-placeholder"
+                    aria-live="polite"
+                >
+                    Rp — 
+                </div>
+
+                <p id="resultDescription" class="result-description">
+                    Hasil estimasi akan muncul di sini setelah prediksi dilakukan.
+                </p>
+
+                <hr class="result-divider">
+
+                <div class="spec-list">
+                    <div class="spec-item">
+                        <span>Brand</span>
+                        <span id="resultBrand">—</span>
+                    </div>
+
+                    <div class="spec-item">
+                        <span>Processor</span>
+                        <span id="resultCpu">—</span>
+                    </div>
+
+                    <div class="spec-item">
+                        <span>RAM</span>
+                        <span id="resultRam">—</span>
+                    </div>
+
+                    <div class="spec-item">
+                        <span>Storage</span>
+                        <span id="resultStorage">—</span>
+                    </div>
+
+                    <div class="spec-item">
+                        <span>GPU</span>
+                        <span id="resultGpu">—</span>
+                    </div>
+                </div>
+
+                <div class="notice">
+                    Estimasi dihasilkan oleh model Random Forest V2.
+                    Hasil merupakan perkiraan berdasarkan data harga
+                    penawaran laptop bekas, bukan harga transaksi pasti.
+                </div>
+            </aside>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container footer-content">
+            <span>Laptop Price Prediction · Random Forest Regressor</span>
+            <span>Academic Machine Learning Project</span>
+        </div>
+    </footer>
+
+    <script>
+        const API_URL = "http://127.0.0.1:8000";
+
+        const form = document.getElementById("predictionForm");
+        const submitButton = document.getElementById("submitButton");
+        const buttonText = document.getElementById("buttonText");
+        const message = document.getElementById("message");
+
+        const resultPrice = document.getElementById("resultPrice");
+        const resultDescription = document.getElementById("resultDescription");
+        const statusText = document.getElementById("statusText");
+
+        function getValue(id) {
+            return document.getElementById(id).value.trim();
+        }
+
+        function getNumber(id) {
+            const value = getValue(id);
+
+            if (value === "") {
+                return null;
+            }
+
+            const number = Number(value);
+
+            return Number.isFinite(number) ? number : null;
+        }
+
+        function formatNumber(value) {
+            return new Intl.NumberFormat("id-ID").format(value);
+        }
+
+        function showMessage(text, type) {
+            message.textContent = text;
+            message.className = `message ${type}`;
+        }
+
+        function clearMessage() {
+            message.textContent = "";
+            message.className = "message";
+        }
+
+        function setLoading(loading) {
+            submitButton.disabled = loading;
+
+            if (loading) {
+                buttonText.textContent = "Calculating...";
+                submitButton.querySelector("span:last-child").innerHTML =
+                    '<span class="spinner"></span>';
+                statusText.textContent = "Processing";
+            } else {
+                buttonText.textContent = "Estimate laptop price";
+                submitButton.querySelector("span:last-child").textContent = "→";
+            }
+        }
+
+        function updateSpecifications(data) {
+            document.getElementById("resultBrand").textContent =
+                data.brand || "Unknown";
+
+            document.getElementById("resultCpu").textContent =
+                data.cpu_tier
+                    ? `${data.cpu_tier}${data.cpu_gen !== null ? ` Gen ${data.cpu_gen}` : ""}`
+                    : "Unknown";
+
+            document.getElementById("resultRam").textContent =
+                `${formatNumber(data.ram_gb)} GB`;
+
+            document.getElementById("resultStorage").textContent =
+                `${data.storage_type || "Unknown"} · ${formatNumber(data.storage_gb)} GB`;
+
+            document.getElementById("resultGpu").textContent =
+                data.gpu_tier || "Unknown";
+        }
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            clearMessage();
+
+            const ram = getNumber("ram_gb");
+            const storage = getNumber("storage_gb");
+            const cpuGen = getNumber("cpu_gen");
+
+            if (ram === null || ram <= 0) {
+                showMessage("RAM harus berupa angka lebih dari 0.", "error");
+                return;
+            }
+
+            if (storage === null || storage <= 0) {
+                showMessage("Storage harus berupa angka lebih dari 0.", "error");
+                return;
+            }
+
+            if (getValue("cpu_gen") !== "" && (cpuGen === null || cpuGen < -1)) {
+                showMessage("CPU generation harus berupa angka minimal -1.", "error");
+                return;
+            }
+
+            const laptop = {
+                brand: getValue("brand"),
+                cpu_tier: getValue("cpu_tier"),
+                cpu_gen: cpuGen,
+                ram_gb: ram,
+                storage_type: getValue("storage_type"),
+                storage_gb: storage,
+                gpu_tier: getValue("gpu_tier")
+            };
+
+            updateSpecifications(laptop);
+            setLoading(true);
+
+            resultPrice.textContent = "Calculating...";
+            resultPrice.classList.remove("result-placeholder");
+            resultDescription.textContent =
+                "Model sedang memproses spesifikasi laptop.";
+
+            try {
+                const response = await fetch(`${API_URL}/predict`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(laptop)
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        result.detail || "Gagal melakukan prediksi."
+                    );
+                }
+
+                resultPrice.textContent = result.formatted_price;
+                resultDescription.textContent =
+                    `Model: ${result.model} · Currency: ${result.currency}`;
+
+                statusText.textContent = "Completed";
+
+                showMessage(
+                    "Prediksi harga berhasil dilakukan.",
+                    "success"
+                );
+
+            } catch (error) {
+                resultPrice.textContent = "Rp —";
+                resultPrice.classList.add("result-placeholder");
+
+                resultDescription.textContent =
+                    "Tidak dapat menampilkan hasil estimasi.";
+
+                statusText.textContent = "Failed";
+
+                showMessage(
+                    error.message.includes("Failed to fetch")
+                        ? "Tidak dapat terhubung ke API. Pastikan FastAPI sedang berjalan."
+                        : error.message,
+                    "error"
+                );
+
+            } finally {
+                setLoading(false);
+            }
+        });
+    </script>
+</body>
+</html>
