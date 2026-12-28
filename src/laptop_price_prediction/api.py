@@ -243,6 +243,7 @@ app.add_middleware(
     allow_origins=[
         "http://localhost:5500",
         "http://127.0.0.1:5500",
+        "http://laptop-price-prediction-rfr.nassjourney.workers.dev/"
     ],
     allow_credentials=False,
     allow_methods=["GET", "POST"],
